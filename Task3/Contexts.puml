@@ -1,0 +1,41 @@
+@startuml
+!include C4_Container.puml
+
+AddElementTag("microService", $shape=EightSidedShape(), $bgColor="CornflowerBlue", $fontColor="white", $legendText="micro service\neight sided")
+AddElementTag("storage", $shape=RoundedBoxShape(), $bgColor="lightSkyBlue", $fontColor="white")
+
+AddRelTag("cache", $textColor="orange", $lineColor="orange")
+AddRelTag("auth", $textColor="blue", $lineColor="blue")
+
+LAYOUT_TOP_DOWN()
+' LAYOUT_AS_SKETCH()
+LAYOUT_WITH_LEGEND()
+
+
+title System Context Diagram
+Person_Ext(client, Client, "Клиент Банка")
+System_Ext(service_sms, "СМС-Провайдер", "")
+
+
+System_Boundary(bank, "Инфраструктура банка") {
+    System_Boundary(employees, "Сотрудники банка") {
+        Person(emp_office_dep, "", "Сотрудники Бэк-Офиса-Депозитов")
+        Person(emp_office_cred, "", "Сотрудники Бэк-Офиса-Кредитов")
+        Person(emp_call_center, "", "Сотрудник Колл-Центра")
+    }
+    Container(bank_system, "Система банка", "", "")
+}
+
+Rel(client, bank_system, "Просматривает сайт")
+
+Rel(bank_system, service_sms, "Запрос смс подтверждения")
+Rel_Up(service_sms, client, "Отправка смс подтверждения")
+
+
+
+
+Rel(emp_office_dep, bank_system, "")
+Rel(emp_office_cred, bank_system, "")
+Rel(emp_call_center, bank_system, "")
+
+
