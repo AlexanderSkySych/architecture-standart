@@ -1,0 +1,67 @@
+@startuml
+!include C4_Container.puml
+
+AddElementTag("microService", $shape=EightSidedShape(), $bgColor="CornflowerBlue", $fontColor="white", $legendText="micro service\neight sided")
+AddElementTag("storage", $shape=RoundedBoxShape(), $bgColor="lightSkyBlue", $fontColor="white")
+
+LAYOUT_TOP_DOWN()
+' LAYOUT_AS_SKETCH()
+LAYOUT_WITH_LEGEND()
+
+
+title System Container Diagram
+Person_Ext(client, Client, "Клиент Банка")
+System_Ext(service_sms, "СМС-Провайдер", "")
+
+
+System_Boundary(bank, "Инфраструктура банка") {
+    System_Boundary(employees, "Сотрудники банка") {
+        Person(emp_office_dep, "", "Сотрудники Бэк-Офиса-Депозитов")
+        Person(emp_office_cred, "", "Сотрудники Бэк-Офиса-Кредитов")
+        Person(emp_call_center, "", "Сотрудник Колл-Центра")
+    }
+    System_Boundary(software, "IT-Система") {
+        Container(frontend_clients, "Интерфейс Интернет-Банка", "React", "Новый фронтенд интерфейс реализующий паттерн Strangler-Fig")
+        Container(backend_bank_current, "Интернет-Банк", "ASP.NET MVC 4.5", "Существующий сервис интенет банка")
+        Container(backend_request, "Сервис заявок", "Go", "Сервис обрабатывающий входящие заявки на депозит.")
+
+        ContainerQueue(queue_requests_deposits, "ContainerQueue", "Kafka", "")
+
+        Container(frontend_rates_processing, "Интерфейс работы с депозитами", "React", "")
+        Container(backend_rates_processing, "Сервис работы с депозитами", "Go", "Сервис обработки и редактирования предложений по депозитам со стороны бэк-офиса")
+
+        Container(ABS, "АБС", "Delphi", "")
+
+        ' System_Boundary(storrage, "Хранилища") {
+            ContainerDb(db_bank_current, "База данных Интернет Банка", "MS SQL", "", $tags = "storage")
+            ContainerDb(db_rates_processing, "База данных депозитов", "Postgresql", "", $tags = "storage")
+        ' }
+    }
+}
+
+Rel(client, frontend_clients, "Просматривает сайт")
+Rel(frontend_clients, backend_bank_current, "")
+Rel(frontend_clients, backend_request, "")
+
+Rel(backend_request, queue_requests_deposits, "Отправить заявки/Получить предложения")
+Rel(backend_request, service_sms, "Запрос смс подтверждения")
+Rel_Up(service_sms, client, "Отправка смс подтверждения")
+
+
+Rel(backend_bank_current, db_bank_current, "")
+
+
+Rel(backend_rates_processing, queue_requests_deposits, "Отправить предложения/Получить заявки")
+
+Rel(frontend_rates_processing, backend_rates_processing, "")
+Rel(backend_rates_processing, db_rates_processing, "")
+Rel_Right(backend_rates_processing, ABS, "")
+
+
+Rel(emp_office_dep, frontend_rates_processing, "")
+Rel(emp_office_cred, frontend_rates_processing, "")
+Rel(emp_call_center, frontend_rates_processing, "")
+
+
+Lay_Right(backend_request, backend_bank_current)
+Lay_Right(frontend_rates_processing, backend_rates_processing)
